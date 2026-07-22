@@ -2,7 +2,7 @@
 
 Database layout and sample scripts for the FleetFlow project.
 
-## Schematic System Diagram
+## ER Diagram
 
 ```
 +-----------------------------------------------------------------------------------+
