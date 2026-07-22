@@ -7,3 +7,7 @@ Thumbs.db
 # Database dumps / temp files
 *.backup
 *.dump
+
+# Local Mermaid diagram files
+*.mmd
+er_diagram.mmd
