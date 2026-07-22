@@ -1,0 +1,52 @@
+# FleetFlow Database
+
+Database layout and sample scripts for the FleetFlow project.
+
+## Files
+
+- schema.sql - Contains all table structures and rules for storing fleet data.
+- seed.sql - Sample data to populate the tables for testing.
+- queries.sql - Example queries to search, update, and inspect the database.
+- drop.sql - Removes all created tables from the database.
+- setup_database.ps1 - PowerShell script to create the database and run the setup files automatically.
+
+## Database Summary
+
+The database is built to manage 10 main areas:
+
+1. users - Accounts for admins, fleet managers, drivers, and dispatchers.
+2. drivers - Driver details, license numbers, and work experience.
+3. vehicles - Vehicle details, fuel type, capacity, and driver assignments.
+4. shipments - Packages and cargo being moved, including status and tracking numbers.
+5. trips - Vehicle trip logs with locations and distance.
+6. gps_tracking - Location and speed updates for vehicles.
+7. vehicle_maintenance - Service history and upcoming maintenance checks.
+8. fuel_records - Gas and fuel refills, costs, and mileage.
+9. notifications - Messages and alerts sent to users.
+10. attendance - Daily attendance records for drivers.
+
+## How to Run
+
+### Automatic Setup (PowerShell)
+
+Run the script in PowerShell:
+
+```powershell
+.\setup_database.ps1
+```
+
+### Manual Setup (PostgreSQL CLI)
+
+Run these commands in your command prompt or terminal:
+
+```bash
+# 1. Create the database
+psql -U postgres -c "CREATE DATABASE fleetflow_db;"
+
+# 2. Add tables and sample data
+psql -U postgres -d fleetflow_db -f schema.sql
+psql -U postgres -d fleetflow_db -f seed.sql
+
+# 3. Test example queries
+psql -U postgres -d fleetflow_db -f queries.sql
+```
