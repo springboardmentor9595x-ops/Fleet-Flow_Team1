@@ -1,164 +1,172 @@
-# 🚚 FleetFlow — Fleet Management & Logistics Tracking Platform
+# FleetFlow - Fleet Management & Logistics Tracking Platform
 
-FleetFlow is a modern, full-stack Fleet Management and Logistics Tracking Platform built using **FastAPI** for the backend API and **React + Vite** for the interactive web frontend.
+FleetFlow is a full-stack fleet management application designed for tracking vehicles, drivers, shipments, and trip logistics. The project uses FastAPI for the backend API and React with Vite for the frontend dashboard interface.
 
 ---
 
-## 📁 Repository Directory Structure
+## Project Structure
 
-```text
+```
 fleetflow/
-├── Backend/                      # Python FastAPI Backend Service
-│   ├── app/                      # Core Application Source Code
-│   │   ├── core/                 # App Security, Configuration & Dependencies
-│   │   │   ├── config.py         # Pydantic Settings & Environment Variables
-│   │   │   ├── security.py       # Password Hashing (bcrypt) & JWT Token Utils
-│   │   │   └── deps.py           # FastAPI Dependencies & JWT Authentication Guard
-│   │   ├── crud/                 # Database Query Logic (Create, Read, Update)
-│   │   │   └── user.py           # User Database Operations
-│   │   ├── models/               # SQLAlchemy Database Domain Models
-│   │   │   ├── user.py           # Primary User Model (Admin, Manager, Driver, Dispatcher)
-│   │   │   ├── driver.py         # Driver Domain Stub Model
-│   │   │   ├── vehicle.py        # Vehicle Domain Stub Model
-│   │   │   ├── shipment.py       # Shipment Domain Stub Model
-│   │   │   ├── trip.py           # Trip Domain Stub Model
-│   │   │   ├── gps_tracking.py   # Telemetry GPS Stub Model
-│   │   │   ├── maintenance.py    # Vehicle Maintenance Stub Model
-│   │   │   ├── fuel_record.py    # Fuel & Refuel Record Stub Model
-│   │   │   ├── notification.py   # System Notification Stub Model
-│   │   │   └── attendance.py     # Driver Attendance Stub Model
-│   │   ├── routers/              # API Endpoint Route Controllers
-│   │   │   └── auth.py           # Signup, Login & Me Auth Routes
-│   │   ├── schemas/              # Pydantic Request & Response Validation Schemas
-│   │   │   └── user.py           # User DTO Schemas & JWT Token Payload
-│   │   ├── database.py           # SQLAlchemy Engine & Session Setup
-│   │   └── main.py               # FastAPI App Initialization, CORS & Router Mounts
-│   ├── alembic/                  # Database Migration Scripts
-│   ├── tests/                    # Automated Test Suites
-│   │   └── test_auth.py          # Auth Endpoint & JWT Integration Tests
-│   ├── alembic.ini               # Alembic Configuration File
-│   ├── requirements.txt          # Python Package Dependencies
-│   └── .env                      # Backend Environment Variables
+├── Backend/                      # FastAPI Backend Service
+│   ├── app/                      # Application source code
+│   │   ├── core/                 # App configuration, dependencies, and security
+│   │   │   ├── config.py         # Environment settings and application configuration
+│   │   │   ├── security.py       # Password hashing (bcrypt) and JWT utility functions
+│   │   │   └── deps.py           # Dependency injection and authentication guards
+│   │   ├── crud/                 # Database operations
+│   │   │   └── user.py           # User CRUD logic
+│   │   ├── models/               # SQLAlchemy ORM models
+│   │   │   ├── user.py           # User accounts model
+│   │   │   ├── driver.py         # Driver profile model stub
+│   │   │   ├── vehicle.py        # Vehicle asset model stub
+│   │   │   ├── shipment.py       # Shipment model stub
+│   │   │   ├── trip.py           # Trip model stub
+│   │   │   ├── gps_tracking.py   # Telemetry tracking model stub
+│   │   │   ├── maintenance.py    # Maintenance log model stub
+│   │   │   ├── fuel_record.py    # Fuel log model stub
+│   │   │   ├── notification.py   # Notification model stub
+│   │   │   └── attendance.py     # Driver attendance model stub
+│   │   ├── routers/              # API route definitions
+│   │   │   └── auth.py           # Signup, login, and user profile endpoints
+│   │   ├── schemas/              # Pydantic data schemas
+│   │   │   └── user.py           # User request/response schemas and JWT payloads
+│   │   ├── database.py           # Database engine connection setup
+│   │   └── main.py               # FastAPI application setup and middleware
+│   ├── alembic/                  # Database migration scripts
+│   ├── tests/                    # Backend test suite
+│   │   └── test_auth.py          # Authentication tests
+│   ├── alembic.ini               # Alembic configuration
+│   ├── requirements.txt          # Python dependencies
+│   └── .env                      # Environment configuration
 │
-└── frontend/                     # React + Vite Frontend Application
+└── frontend/                     # React Frontend Application
     ├── src/
-    │   ├── api/                  # Axios HTTP Client Configuration
-    │   │   └── axios.js          # Axios Instance with JWT Request Interceptor
-    │   ├── components/           # Reusable UI Components
-    │   │   └── auth/             # LoginForm & SignupForm Components
-    │   ├── context/              # React Context State Management
-    │   │   └── AuthContext.jsx   # Global Auth Provider (User, Token, Session)
-    │   ├── pages/                # Page Views
-    │   │   ├── Login.jsx         # Login Screen
-    │   │   ├── Signup.jsx        # User Registration Screen
-    │   │   └── Dashboard.jsx     # Protected Fleet Management Dashboard
-    │   ├── routes/               # Navigation Guarding
-    │   │   └── ProtectedRoute.jsx# Auth Route Guard Component
-    │   ├── App.jsx               # Main React Application Component & Router
-    │   ├── main.jsx              # React Entrypoint
-    │   └── index.css             # Glassmorphism & Custom CSS Utility Tokens
-    ├── public/                   # Static Assets
-    ├── package.json              # NPM Package Dependencies
-    ├── vite.config.js            # Vite Build & Server Config
-    └── .env                      # Frontend Environment Variables
+    │   ├── api/                  # Axios HTTP client configuration
+    │   │   └── axios.js          # Axios instance with JWT bearer interceptor
+    │   ├── components/           # UI components
+    │   │   └── auth/             # Login and signup forms
+    │   ├── context/              # React Context state management
+    │   │   └── AuthContext.jsx   # Global authentication state
+    │   ├── pages/                # Page components
+    │   │   ├── Login.jsx         # Login page
+    │   │   ├── Signup.jsx        # Registration page
+    │   │   └── Dashboard.jsx     # Fleet management dashboard
+    │   ├── routes/               # Navigation components
+    │   │   └── ProtectedRoute.jsx# Auth route guard
+    │   ├── App.jsx               # Main application component
+    │   ├── main.jsx              # React DOM render entry point
+    │   └── index.css             # Base styles and theme configuration
+    ├── package.json              # NPM dependencies and scripts
+    ├── vite.config.js            # Vite bundler configuration
+    └── .env                      # Frontend environment configuration
 ```
 
 ---
 
-## 🛠️ Technology Stack
+## Tech Stack
 
-### Backend Framework & Libraries
-- **Language**: Python 3.12+
-- **Web Framework**: [FastAPI](https://fastapi.tiangolo.com/)
-- **ORM & Database**: [SQLAlchemy 2.0](https://www.sqlalchemy.org/) with SQLite / PostgreSQL
-- **Database Migrations**: [Alembic](https://alembic.sqlalchemy.org/)
-- **Authentication**: JWT (`python-jose` with `HS256`) + Password Hashing (`passlib` with `bcrypt`)
-- **Data Validation**: [Pydantic V2](https://docs.pydantic.dev/) & `pydantic-settings`
-- **Testing**: [Pytest](https://docs.pytest.org/) & `httpx`
+### Backend
+- **Framework**: FastAPI
+- **Database**: SQLite (default for local development) / PostgreSQL with SQLAlchemy 2.0 ORM
+- **Migrations**: Alembic
+- **Authentication**: JWT (`python-jose`) with bcrypt password hashing (`passlib`)
+- **Validation**: Pydantic V2 and `pydantic-settings`
+- **Testing**: Pytest and `httpx`
 
-### Frontend Framework & Libraries
-- **UI Core**: React 18 + Vite
+### Frontend
+- **Framework**: React 18 with Vite
 - **Routing**: React Router DOM v6
-- **State Management**: React Context API (`AuthContext`)
-- **HTTP Client**: Axios with JWT automatic Bearer token interceptor
-- **Icons & Styling**: Lucide React + Glassmorphism Vanilla CSS Design Tokens
+- **State Management**: React Context API
+- **HTTP Client**: Axios (configured with JWT interceptors)
+- **Styling**: Vanilla CSS with flex/grid layouts and glassmorphism styling
 
 ---
 
-## ✨ Features Implemented (Milestone 1)
+## Implemented Features (Milestone 1)
 
-1. **JWT Authentication & Authorization**:
-   - User Signup (`POST /auth/signup`) with role selection (`Admin`, `FleetManager`, `Driver`, `Dispatcher`).
-   - User Login (`POST /auth/login` and `POST /auth/login/oauth`).
-   - Bearer Token Session Guard (`GET /auth/me`) requiring authenticated JWT.
-2. **Database Schema & Models**:
-   - `users` table with UUID primary keys and role enums.
-   - 9 domain stub models finalized for future milestones (Drivers, Vehicles, Shipments, Trips, Telemetry, Maintenance, Fuel, Notifications, Attendance).
-3. **Frontend Authentication Flow**:
-   - Responsive Glassmorphism UI for Registration and Login screens.
-   - Route guarding using `<ProtectedRoute />`.
-   - Token persistence via `localStorage` and dynamic Axios header injection.
-
----
-
-## 🚀 Getting Started
-
-### 1. Backend Setup
-
-```bash
-# Navigate to Backend directory
-cd Backend
-
-# Create a virtual environment
-python -m venv venv
-
-# Activate virtual environment
-# On Windows (PowerShell):
-venv\Scripts\activate
-# On Linux / macOS:
-source venv/bin/activate
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Start the FastAPI Uvicorn Server
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
-```
-
-- **API Base URL**: `http://127.0.0.1:8000`
-- **Interactive Swagger Docs**: `http://127.0.0.1:8000/docs`
-- **ReDoc Docs**: `http://127.0.0.1:8000/redoc`
-
-#### Running Backend Tests
-```bash
-python -m pytest tests/test_auth.py
-```
+1. **Authentication System**:
+   - Account registration with role assignment (Admin, FleetManager, Driver, Dispatcher).
+   - User authentication issuing signed JWT access tokens.
+   - Protected endpoint authorization via Bearer tokens.
+2. **Database Schema**:
+   - `users` table configured with UUID primary keys.
+   - Database model stubs for drivers, vehicles, shipments, trips, GPS tracking, maintenance, fuel logs, notifications, and attendance.
+3. **Frontend Dashboard & Auth**:
+   - Registration and login forms connected to the backend API.
+   - Route protection redirecting unauthenticated users to login.
+   - Session storage in `localStorage` with automatic token attachment on outgoing API calls.
 
 ---
 
-### 2. Frontend Setup
+## Running Locally
 
-```bash
-# Navigate to frontend directory
-cd frontend
+### Backend Setup
 
-# Install Node modules
-npm install
+1. Open a terminal and move to the `Backend` folder:
+   ```bash
+   cd Backend
+   ```
 
-# Start Vite Development Server
-npm run dev
-```
+2. Create and activate a virtual environment:
+   ```bash
+   # On Windows
+   python -m venv venv
+   venv\Scripts\activate
 
-- **Frontend App URL**: `http://127.0.0.1:5173`
+   # On Linux/macOS
+   python3 -m venv venv
+   source venv/bin/activate
+   ```
+
+3. Install required Python packages:
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+4. Start the server using Uvicorn:
+   ```bash
+   python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+   ```
+
+5. Access the API documentation in your browser:
+   - Swagger UI: `http://127.0.0.1:8000/docs`
+   - ReDoc: `http://127.0.0.1:8000/redoc`
+
+6. Run automated backend tests:
+   ```bash
+   python -m pytest tests/test_auth.py
+   ```
 
 ---
 
-## 📡 API Reference Summary
+### Frontend Setup
+
+1. Open a terminal and move to the `frontend` folder:
+   ```bash
+   cd frontend
+   ```
+
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+
+3. Start the development server:
+   ```bash
+   npm run dev
+   ```
+
+4. Open `http://127.0.0.1:5173` in your browser.
+
+---
+
+## API Endpoint Overview
 
 | Method | Endpoint | Description | Auth Required |
-| :--- | :--- | :--- | :---: |
-| `GET` | `/` | Health check endpoint | ❌ No |
-| `POST` | `/auth/signup` | Register a new user account | ❌ No |
-| `POST` | `/auth/login` | Authenticate user and issue JWT token | ❌ No |
-| `POST` | `/auth/login/oauth` | OAuth2 form login for Swagger UI | ❌ No |
-| `GET` | `/auth/me` | Fetch authenticated user profile | 🔒 Yes (Bearer JWT) |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/` | API status check | No |
+| `POST` | `/auth/signup` | Create a new user account | No |
+| `POST` | `/auth/login` | Authenticate user and return JWT token | No |
+| `POST` | `/auth/login/oauth` | OAuth2 form login endpoint | No |
+| `GET` | `/auth/me` | Fetch profile of the logged-in user | Yes (Bearer Token) |
