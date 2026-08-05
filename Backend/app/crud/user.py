@@ -31,3 +31,19 @@ def authenticate_user(db: Session, email: str, password: str) -> Optional[User]:
     if not verify_password(password, user.password):
         return None
     return user
+
+def delete_user(db: Session, user_id: str) -> bool:
+    user = get_user_by_id(db, user_id)
+    if not user:
+        return False
+    
+    # Delete associated Driver record if present
+    from app.models.driver import Driver
+    from app.models.otp import OTPVerification
+    
+    db.query(Driver).filter(Driver.user_id == user_id).delete(synchronize_session=False)
+    db.query(OTPVerification).filter(OTPVerification.email == user.email).delete(synchronize_session=False)
+    
+    db.delete(user)
+    db.commit()
+    return True

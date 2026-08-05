@@ -7,6 +7,8 @@ class UserBase(BaseModel):
     email: EmailStr
     phone: Optional[str] = None
     role: Optional[str] = "Driver"
+    is_verified: bool = False
+
 
 class UserCreate(UserBase):
     password: str

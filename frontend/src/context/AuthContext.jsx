@@ -54,7 +54,27 @@ export const AuthProvider = ({ children }) => {
     setUser(userData);
     localStorage.setItem('fleetflow_token', access_token);
     localStorage.setItem('fleetflow_user', JSON.stringify(userData));
-    return userData;
+    return response.data;
+  };
+
+  const requestOtp = async (email, purpose = 'signup') => {
+    const response = await axiosInstance.post('/auth/request-otp', { email, purpose });
+    return response.data;
+  };
+
+  const verifyOtp = async (email, otp_code, purpose = 'signup') => {
+    const response = await axiosInstance.post('/auth/verify-otp', { email, otp_code, purpose });
+    if (user && user.email === email) {
+      const updatedUser = { ...user, is_verified: true };
+      setUser(updatedUser);
+      localStorage.setItem('fleetflow_user', JSON.stringify(updatedUser));
+    }
+    return response.data;
+  };
+
+  const deleteAccount = async () => {
+    await axiosInstance.delete('/auth/me');
+    logout();
   };
 
   const logout = () => {
@@ -65,7 +85,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, loading, login, signup, logout }}>
+    <AuthContext.Provider value={{ user, token, loading, login, signup, requestOtp, verifyOtp, deleteAccount, logout }}>
       {children}
     </AuthContext.Provider>
   );

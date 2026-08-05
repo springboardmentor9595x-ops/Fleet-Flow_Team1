@@ -1,7 +1,7 @@
 import uuid
 import enum
 from datetime import datetime
-from sqlalchemy import Column, String, DateTime, Enum as SQLEnum
+from sqlalchemy import Column, String, DateTime, Boolean, Enum as SQLEnum
 from app.database import Base
 
 class RoleEnum(str, enum.Enum):
@@ -19,5 +19,7 @@ class User(Base):
     password = Column(String(255), nullable=False)
     phone = Column(String(15), nullable=True)
     role = Column(SQLEnum(RoleEnum), nullable=False, default=RoleEnum.Driver)
+    is_verified = Column(Boolean, default=False, nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
