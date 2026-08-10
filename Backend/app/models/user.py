@@ -9,6 +9,7 @@ class RoleEnum(str, enum.Enum):
     FleetManager = "FleetManager"
     Driver = "Driver"
     Dispatcher = "Dispatcher"
+    Pending = "Pending"  # New user awaiting role approval by Admin/FleetManager
 
 class User(Base):
     __tablename__ = "users"

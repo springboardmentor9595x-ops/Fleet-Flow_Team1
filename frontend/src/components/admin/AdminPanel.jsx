@@ -9,6 +9,7 @@ import {
   getUsers,
   purgeCompletedShipments, deleteShipmentAdmin,
 } from '../../api/admin';
+import PendingUsersPanel from './PendingUsersPanel';
 
 // ── Tiny status badge ─────────────────────────────────────────────────────────
 const Badge = ({ label, color }) => (
@@ -46,7 +47,7 @@ const AdminPanel = ({ userRole, shipments = [], onShipmentsRefresh }) => {
   const [drivers, setDrivers]       = useState([]);
   const [users, setUsers]           = useState([]);
   const [loading, setLoading]       = useState(true);
-  const [activeSection, setSection] = useState('vehicles'); // vehicles | drivers | history
+  const [activeSection, setSection] = useState('pending'); // pending | vehicles | drivers | history
 
   // ── Vehicle form state ──────────────────────────────────────────────────────
   const [showVehicleForm, setShowVehicleForm] = useState(false);
@@ -221,6 +222,7 @@ const AdminPanel = ({ userRole, shipments = [], onShipmentsRefresh }) => {
 
       {/* ── Section tabs ── */}
       <div style={{ display: 'flex', gap: '8px', marginBottom: '22px', flexWrap: 'wrap' }}>
+        <button {...sectionTab('pending',  'Pending Approvals')}>🔐 Pending Approvals</button>
         <button {...sectionTab('vehicles', 'Fleet Vehicles')}>🚛 Fleet Vehicles ({vehicles.length})</button>
         <button {...sectionTab('drivers',  'Drivers')}>👤 Drivers ({drivers.length})</button>
         <button {...sectionTab('history',  'Shipment History')}>
@@ -235,6 +237,25 @@ const AdminPanel = ({ userRole, shipments = [], onShipmentsRefresh }) => {
           <RefreshCw size={13} /> Refresh
         </button>
       </div>
+
+      {/* ════════════ PENDING APPROVALS ════════════ */}
+      {activeSection === 'pending' && (
+        <div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
+            <div style={{ padding: '8px', borderRadius: '10px', background: 'rgba(245,158,11,0.15)', color: '#fbbf24' }}>
+              <ShieldCheck size={18} />
+            </div>
+            <h3 style={{ fontSize: '1.05rem', fontWeight: 700 }}>Pending User Approvals</h3>
+          </div>
+          <div style={{ background: 'rgba(245,158,11,0.06)', border: '1px solid rgba(245,158,11,0.2)', borderRadius: '12px', padding: '12px 16px', marginBottom: '18px', fontSize: '0.8rem', color: '#fbbf24', display: 'flex', alignItems: 'flex-start', gap: '9px' }}>
+            <AlertTriangle size={15} style={{ flexShrink: 0, marginTop: '1px' }} />
+            <span>
+              New users register with <strong>Pending</strong> role. An OTP is sent to your email — enter it here to confirm the approval and assign their access level.
+            </span>
+          </div>
+          <PendingUsersPanel />
+        </div>
+      )}
 
       {/* ════════════ FLEET VEHICLES ════════════ */}
       {activeSection === 'vehicles' && (

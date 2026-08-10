@@ -40,12 +40,11 @@ export const AuthProvider = ({ children }) => {
     return userData;
   };
 
-  const signup = async (full_name, email, password, role, phone) => {
+  const signup = async (full_name, email, password, phone) => {
     const response = await axiosInstance.post('/auth/signup', {
       full_name,
       email,
       password,
-      role: role || 'Driver',
       phone: phone || ''
     });
     const { access_token, user: userData } = response.data;
@@ -72,6 +71,18 @@ export const AuthProvider = ({ children }) => {
     return response.data;
   };
 
+  const approveRole = async (pending_user_email, approved_role, otp_code) => {
+    const response = await axiosInstance.post('/auth/approve-role', {
+      pending_user_email, approved_role, otp_code
+    });
+    return response.data;
+  };
+
+  const getPendingUsers = async () => {
+    const response = await axiosInstance.get('/auth/pending-users');
+    return response.data;
+  };
+
   const deleteAccount = async () => {
     await axiosInstance.delete('/auth/me');
     logout();
@@ -85,7 +96,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, loading, login, signup, requestOtp, verifyOtp, deleteAccount, logout }}>
+    <AuthContext.Provider value={{ user, token, loading, login, signup, requestOtp, verifyOtp, approveRole, getPendingUsers, deleteAccount, logout }}>
       {children}
     </AuthContext.Provider>
   );
