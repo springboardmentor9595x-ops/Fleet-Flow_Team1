@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { LogIn, Mail, Lock, AlertCircle, ShieldCheck } from 'lucide-react';
 import ResetPasswordModal from './ResetPasswordModal';
+import OTPModal from './OTPModal';
 
 const LoginForm = () => {
   const [email, setEmail] = useState('');
