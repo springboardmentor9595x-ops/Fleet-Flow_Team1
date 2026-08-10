@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   Truck, Users, Trash2, Plus, RefreshCw, Edit3, CheckCircle2,
-  AlertTriangle, X, Shield, Package, ChevronDown
+  AlertTriangle, X, Shield, ShieldCheck, Package, ChevronDown
 } from 'lucide-react';
 import {
   getVehicles, addVehicle, editVehicle, removeVehicle,
