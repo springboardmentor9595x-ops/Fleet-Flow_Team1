@@ -16,9 +16,11 @@ const TripSchedulerModal = ({ isOpen, onClose, shipments, onScheduled }) => {
 
   useEffect(() => {
     if (selectedShipment) {
-      fetchRoutes(selectedShipment.source_lat || 37.7749, selectedShipment.source_lng || -122.4194, selectedShipment.destination_lat || 34.0522, selectedShipment.destination_lng || -118.2437);
+      if (selectedShipment.source_lat && selectedShipment.destination_lat) {
+        fetchRoutes(selectedShipment.source_lat, selectedShipment.source_lng, selectedShipment.destination_lat, selectedShipment.destination_lng);
+      }
     }
-  }, [selectedShipmentId]);
+  }, [selectedShipmentId, selectedShipment]);
 
   const fetchRoutes = async (sLat, sLng, dLat, dLng) => {
     setLoadingRoutes(true);
@@ -68,12 +70,19 @@ const TripSchedulerModal = ({ isOpen, onClose, shipments, onScheduled }) => {
   };
 
   return (
-    <div style={{
-      position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
-      backgroundColor: 'rgba(15, 23, 42, 0.85)', backdropFilter: 'blur(8px)',
-      display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px'
-    }}>
-      <div className="glass-card" style={{ width: '100%', maxWidth: '640px', padding: '32px', position: 'relative', maxHeight: '90vh', overflowY: 'auto' }}>
+    <div
+      onClick={onClose}
+      style={{
+        position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+        backgroundColor: 'rgba(15, 23, 42, 0.85)', backdropFilter: 'blur(8px)',
+        display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px'
+      }}
+    >
+      <div
+        className="glass-card"
+        onClick={(e) => e.stopPropagation()}
+        style={{ width: '100%', maxWidth: '640px', padding: '32px', position: 'relative', maxHeight: '90vh', overflowY: 'auto' }}
+      >
         <button onClick={onClose} style={{ position: 'absolute', top: '16px', right: '16px', background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer' }}>
           <X size={20} />
         </button>

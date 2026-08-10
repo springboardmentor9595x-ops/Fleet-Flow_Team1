@@ -53,13 +53,17 @@ def record_gps_ping(db: Session, ping: GPSPing) -> Tuple[GPSTracking, Optional[d
                 "vehicle_id": ping.vehicle_id,
                 "trip_id": active_trip.trip_id,
                 "shipment_id": active_trip.shipment_id,
-                "message": f"Vehicle reached destination geofence ({dist_to_dest*1000:.0f}m away)",
+                "message": f"🚚 Vehicle arrived at specified delivery area: {active_trip.destination} ({dist_to_dest*1000:.0f}m from zone center)",
                 "distance_km": round(dist_to_dest, 3)
             }
-            # Auto update shipment note if needed
+            # Automatically update shipment status to Delivered on area arrival
             shipment = db.query(Shipment).filter(Shipment.shipment_id == active_trip.shipment_id).first()
-            if shipment and shipment.status == "In Transit":
-                add_status_history_log(shipment, "In Transit", note="Vehicle entered destination geofence zone")
+            if shipment and shipment.status != "Delivered":
+                shipment.status = "Delivered"
+                shipment.actual_delivery_time = datetime.utcnow()
+                add_status_history_log(shipment, "Delivered", note=f"Automated Delivery: Vehicle reached specified area '{active_trip.destination}'")
+                active_trip.status = "Completed"
+                active_trip.end_time = datetime.utcnow()
                 db.commit()
 
     return db_ping, geofence_event
