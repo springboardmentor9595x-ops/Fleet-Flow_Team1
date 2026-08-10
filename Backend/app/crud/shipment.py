@@ -118,6 +118,8 @@ def delete_shipment(db: Session, shipment_id: str) -> bool:
     db_shipment = get_shipment_by_id(db, shipment_id)
     if not db_shipment:
         return False
+    from app.models.trip import Trip
+    db.query(Trip).filter(Trip.shipment_id == shipment_id).delete(synchronize_session=False)
     db.delete(db_shipment)
     db.commit()
     return True

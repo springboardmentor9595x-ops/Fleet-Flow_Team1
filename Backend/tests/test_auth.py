@@ -17,7 +17,7 @@ def test_auth_flow_and_account_deletion():
     test_email = f"user_{uuid.uuid4().hex[:8]}@fleetflow.com"
     signup_payload = {
         "email": test_email,
-        "password": "securepassword123",
+        "password": "SecurePass123!",
         "full_name": "Test User OTP",
         "phone": "1234567890",
         "role": "Driver"
@@ -49,7 +49,7 @@ def test_auth_flow_and_account_deletion():
     # 4. Check /auth/me to verify user is_verified status is now True
     login_payload = {
         "email": test_email,
-        "password": "securepassword123"
+        "password": "SecurePass123!"
     }
     login_res = client.post("/auth/login", json=login_payload)
     assert login_res.status_code == 200

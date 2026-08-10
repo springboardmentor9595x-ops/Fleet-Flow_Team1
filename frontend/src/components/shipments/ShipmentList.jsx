@@ -10,6 +10,7 @@ const ShipmentList = ({
   onViewDetails, 
   onEditShipment, 
   onCancelShipment, 
+  onDeleteShipment,
   onUpdateStatus,
   onOpenCreateModal 
 }) => {
@@ -172,10 +173,17 @@ const ShipmentList = ({
                             </button>
                             <button
                               onClick={() => onCancelShipment(s.shipment_id)}
-                              title="Cancel Shipment"
-                              style={{ background: 'rgba(239, 68, 68, 0.15)', border: 'none', color: '#f87171', padding: '6px 10px', borderRadius: '6px', cursor: 'pointer' }}
+                              title="Cancel Shipment (Mark Cancelled)"
+                              style={{ background: 'rgba(245, 158, 11, 0.15)', border: 'none', color: '#fbbf24', padding: '6px 10px', borderRadius: '6px', cursor: 'pointer' }}
                             >
                               <XCircle size={14} />
+                            </button>
+                            <button
+                              onClick={() => onDeleteShipment && onDeleteShipment(s.shipment_id)}
+                              title="Delete Shipment Permanently"
+                              style={{ background: 'rgba(239, 68, 68, 0.2)', border: '1px solid rgba(239, 68, 68, 0.4)', color: '#f87171', padding: '6px 10px', borderRadius: '6px', cursor: 'pointer' }}
+                            >
+                              <Trash2 size={14} />
                             </button>
                           </>
                         )}

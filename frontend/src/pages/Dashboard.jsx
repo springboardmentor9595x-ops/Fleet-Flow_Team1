@@ -5,7 +5,7 @@ import {
   Clock, CheckCircle2, TrendingUp, AlertTriangle, Route, Navigation, Play, Check,
   UserX, Zap, Fuel, RefreshCw, ChevronRight, Target, Eye
 } from 'lucide-react';
-import { getShipments, updateShipmentStatus, cancelShipment, getShipmentAlerts } from '../api/shipments';
+import { getShipments, updateShipmentStatus, cancelShipment, deleteShipment, getShipmentAlerts } from '../api/shipments';
 import { getTrips, startTrip, endTrip, getRouteOptions } from '../api/trips';
 import LiveTrackingMap from '../components/map/LiveTrackingMap';
 import ShipmentList from '../components/shipments/ShipmentList';
@@ -158,9 +158,15 @@ const Dashboard = () => {
   };
 
   const handleCancelShipment = async (shipmentId) => {
-    if (!window.confirm('Cancel this shipment?')) return;
+    if (!window.confirm('Are you sure you want to cancel this shipment?')) return;
     try { await cancelShipment(shipmentId); fetchDashboardData(); }
     catch (err) { alert(err.response?.data?.detail || 'Failed to cancel shipment'); }
+  };
+
+  const handleDeleteShipment = async (shipmentId) => {
+    if (!window.confirm('Permanently delete this shipment from the database? This cannot be undone.')) return;
+    try { await deleteShipment(shipmentId); fetchDashboardData(); }
+    catch (err) { alert(err.response?.data?.detail || 'Failed to delete shipment'); }
   };
 
   // ── Computed stats ────────────────────────────────────────────────────────
@@ -303,6 +309,7 @@ const Dashboard = () => {
                   onViewDetails={s => setSelectedShipmentDetail(s)}
                   onEditShipment={s => { setShipmentToEdit(s); setIsShipmentFormOpen(true); }}
                   onCancelShipment={handleCancelShipment}
+                  onDeleteShipment={handleDeleteShipment}
                   onUpdateStatus={handleUpdateStatus}
                   onOpenCreateModal={() => { setShipmentToEdit(null); setIsShipmentFormOpen(true); }}
                 />
@@ -393,6 +400,7 @@ const Dashboard = () => {
             onViewDetails={s => setSelectedShipmentDetail(s)}
             onEditShipment={s => { setShipmentToEdit(s); setIsShipmentFormOpen(true); }}
             onCancelShipment={handleCancelShipment}
+            onDeleteShipment={handleDeleteShipment}
             onUpdateStatus={handleUpdateStatus}
             onOpenCreateModal={() => { setShipmentToEdit(null); setIsShipmentFormOpen(true); }}
           />

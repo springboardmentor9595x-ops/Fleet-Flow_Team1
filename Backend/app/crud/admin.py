@@ -105,6 +105,7 @@ def delete_completed_shipments(db: Session) -> int:
     ).all()
     count = len(shipments)
     for s in shipments:
+        db.query(Trip).filter(Trip.shipment_id == s.shipment_id).delete(synchronize_session=False)
         db.delete(s)
     db.commit()
     return count
@@ -113,6 +114,7 @@ def delete_shipment_by_id(db: Session, shipment_id: str) -> bool:
     s = db.query(Shipment).filter(Shipment.shipment_id == shipment_id).first()
     if not s:
         return False
+    db.query(Trip).filter(Trip.shipment_id == shipment_id).delete(synchronize_session=False)
     db.delete(s)
     db.commit()
     return True

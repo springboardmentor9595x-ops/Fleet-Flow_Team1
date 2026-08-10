@@ -74,8 +74,7 @@ def remove_vehicle(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    if current_user.role != RoleEnum.Admin:
-        raise HTTPException(status_code=403, detail="Only Admin can delete vehicles.")
+    require_admin_or_fleet(current_user)
     if not delete_vehicle(db, vehicle_id):
         raise HTTPException(status_code=404, detail="Vehicle not found")
     return None
@@ -122,8 +121,7 @@ def remove_driver(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    if current_user.role != RoleEnum.Admin:
-        raise HTTPException(status_code=403, detail="Only Admin can delete drivers.")
+    require_admin_or_fleet(current_user)
     if not delete_driver(db, driver_id):
         raise HTTPException(status_code=404, detail="Driver not found")
     return None

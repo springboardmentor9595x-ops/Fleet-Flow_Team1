@@ -110,8 +110,8 @@ def delete_shipment_endpoint(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    if current_user.role not in [RoleEnum.Admin, RoleEnum.FleetManager]:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only Admins or Fleet Managers can delete shipments.")
+    if current_user.role == RoleEnum.Driver:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Drivers cannot delete shipments.")
     success = delete_shipment(db, shipment_id)
     if not success:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Shipment not found")

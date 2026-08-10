@@ -356,7 +356,7 @@ const AdminPanel = ({ userRole, shipments = [], onShipmentsRefresh }) => {
                         >
                           <Edit3 size={12} /> Edit
                         </button>
-                        {userRole === 'Admin' && (
+                        {['Admin', 'FleetManager'].includes(userRole) && (
                           <button
                             onClick={() => handleDeleteVehicle(v.vehicle_id)}
                             style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.25)', color: '#f87171', padding: '4px 10px', borderRadius: '7px', cursor: 'pointer', fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: '4px' }}
@@ -478,14 +478,14 @@ const AdminPanel = ({ userRole, shipments = [], onShipmentsRefresh }) => {
                           </select>
                         </td>
                         <td style={{ padding: '12px' }}>
-                          {userRole === 'Admin' && (
-                            <button
-                              onClick={() => handleDeleteDriver(d.driver_id)}
-                              style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.25)', color: '#f87171', padding: '4px 10px', borderRadius: '7px', cursor: 'pointer', fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: '4px' }}
-                            >
-                              <Trash2 size={12} /> Remove
-                            </button>
-                          )}
+                        {['Admin', 'FleetManager'].includes(userRole) && (
+                          <button
+                            onClick={() => handleDeleteDriver(d.driver_id)}
+                            style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.25)', color: '#f87171', padding: '4px 10px', borderRadius: '7px', cursor: 'pointer', fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: '4px' }}
+                          >
+                            <Trash2 size={12} /> Remove
+                          </button>
+                        )}
                         </td>
                       </tr>
                     );
