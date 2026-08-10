@@ -151,6 +151,7 @@ const LiveTrackingMap = ({
     : '--:--';
 
   const isInTransit = tripStatus === 'In Transit';
+  const hasActiveTrip = tripStatus === 'In Transit' || tripStatus === 'Scheduled';
 
   // Estimated progress percentage along route
   const progressPct = isInTransit && remainingDistance != null && routeGeometry?.length
@@ -176,8 +177,8 @@ const LiveTrackingMap = ({
         {/* Follow vehicle */}
         {vehiclePos && <PanToVehicle position={vehiclePos} follow={followVehicle} />}
 
-        {/* Route polyline */}
-        {routeGeometry && routeGeometry.length > 1 && (
+        {/* Route polyline (only for active trip) */}
+        {hasActiveTrip && routeGeometry && routeGeometry.length > 1 && (
           <>
             {/* Shadow glow */}
             <Polyline
@@ -192,18 +193,20 @@ const LiveTrackingMap = ({
           </>
         )}
 
-        {/* Origin marker */}
-        <Marker position={sourcePos} icon={createPinIcon('#10b981', '🟢')}>
-          <Popup>
-            <strong>📍 Origin</strong><br />{sourceName}
-          </Popup>
-          <Tooltip permanent direction="top" offset={[0, -38]}>
-            <span style={{ fontSize: '0.75rem' }}>{sourceName}</span>
-          </Tooltip>
-        </Marker>
+        {/* Origin marker (only for active trip) */}
+        {hasActiveTrip && sourceCoords?.lat && sourceCoords?.lng && (
+          <Marker position={sourcePos} icon={createPinIcon('#10b981', '🟢')}>
+            <Popup>
+              <strong>📍 Origin</strong><br />{sourceName}
+            </Popup>
+            <Tooltip permanent direction="top" offset={[0, -38]}>
+              <span style={{ fontSize: '0.75rem' }}>{sourceName}</span>
+            </Tooltip>
+          </Marker>
+        )}
 
-        {/* Destination marker */}
-        {destPos && (
+        {/* Destination marker & geofence (only for active trip) */}
+        {hasActiveTrip && destPos && (
           <>
             <Marker position={destPos} icon={createPinIcon('#ef4444', '🔴')}>
               <Popup>

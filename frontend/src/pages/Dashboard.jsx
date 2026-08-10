@@ -147,14 +147,24 @@ const Dashboard = () => {
   };
 
   const handleEndTrip = async (tripId) => {
-    try { await endTrip(tripId); fetchDashboardData(); }
-    catch (err) { alert(err.response?.data?.detail || 'Failed to end trip'); }
+    try {
+      await endTrip(tripId);
+      if (activeTrackingTrip?.trip_id === tripId) {
+        setActiveTrackingTrip(null);
+        setRouteOptions(null);
+      }
+      fetchDashboardData();
+    } catch (err) { alert(err.response?.data?.detail || 'Failed to end trip'); }
   };
 
   const handleDeleteTrip = async (tripId) => {
     if (!window.confirm('Permanently delete this trip record? This cannot be undone.')) return;
     try {
       await deleteTrip(tripId);
+      if (activeTrackingTrip?.trip_id === tripId) {
+        setActiveTrackingTrip(null);
+        setRouteOptions(null);
+      }
       fetchDashboardData();
     } catch (err) {
       alert(err.response?.data?.detail || 'Failed to delete trip');
