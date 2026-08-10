@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { LogIn, Mail, Lock, AlertCircle, ShieldCheck } from 'lucide-react';
-import OTPModal from './OTPModal';
+import ResetPasswordModal from './ResetPasswordModal';
 
 const LoginForm = () => {
   const [email, setEmail] = useState('');
@@ -10,6 +10,7 @@ const LoginForm = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [showOtpModal, setShowOtpModal] = useState(false);
+  const [showResetModal, setShowResetModal] = useState(false);
   const [devOtp, setDevOtp] = useState('');
 
   const { login, requestOtp } = useAuth();
@@ -96,7 +97,25 @@ const LoginForm = () => {
           </div>
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '-8px', marginBottom: '16px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '-4px', marginBottom: '16px' }}>
+          <button
+            type="button"
+            onClick={() => setShowResetModal(true)}
+            style={{
+              background: 'none',
+              border: 'none',
+              color: '#f59e0b',
+              fontSize: '0.85rem',
+              fontWeight: 600,
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '4px'
+            }}
+          >
+            Forgot Password?
+          </button>
+
           <button
             type="button"
             onClick={handleManualOtpRequest}
@@ -139,6 +158,12 @@ const LoginForm = () => {
           setShowOtpModal(false);
           navigate('/dashboard');
         }}
+      />
+
+      <ResetPasswordModal
+        isOpen={showResetModal}
+        initialEmail={email}
+        onClose={() => setShowResetModal(false)}
       />
     </>
   );

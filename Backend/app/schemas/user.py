@@ -71,3 +71,15 @@ class RoleApprove(BaseModel):
     pending_user_email: str   # email of the new user awaiting role
     approved_role: str        # Admin | FleetManager | Driver | Dispatcher
     otp_code: str             # OTP sent to the approver's email
+
+
+class PasswordReset(BaseModel):
+    """Schema for resetting user password using OTP verification."""
+    email: EmailStr
+    otp_code: str
+    new_password: str
+
+    @field_validator("new_password")
+    @classmethod
+    def password_strength(cls, v: str) -> str:
+        return validate_password_strength(v)

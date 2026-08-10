@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.core.deps import get_db, get_current_user
-from app.core.security import create_access_token
+from app.core.security import create_access_token, get_password_hash
 from app.core.email import send_role_approval_email
 from app.crud.user import (
     get_user_by_email, create_user, authenticate_user, delete_user, get_user_by_id,
@@ -12,7 +12,7 @@ from app.crud.user import (
 )
 from app.crud.otp import create_otp, verify_otp
 from app.models.user import User, RoleEnum
-from app.schemas.user import UserCreate, UserResponse, Token, UserLogin, RoleApprove
+from app.schemas.user import UserCreate, UserResponse, Token, UserLogin, RoleApprove, PasswordReset
 from app.schemas.otp import OTPRequest, OTPVerify, OTPResponse
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -34,6 +34,35 @@ def verify_otp_endpoint(otp_in: OTPVerify, db: Session = Depends(get_db)):
     if not is_valid:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=msg)
     return OTPResponse(message=msg, success=True)
+
+
+@router.post("/reset-password", response_model=OTPResponse)
+def reset_password(reset_in: PasswordReset, db: Session = Depends(get_db)):
+    """
+    Resets user password after verifying 6-digit OTP sent to their email address.
+    """
+    user = get_user_by_email(db, email=reset_in.email)
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No account found with this email address."
+        )
+
+    is_valid, msg = verify_otp(
+        db,
+        email=reset_in.email,
+        otp_code=reset_in.otp_code,
+        purpose="reset_password"
+    )
+    if not is_valid:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=msg)
+
+    # Update password and mark user verified
+    user.password = get_password_hash(reset_in.new_password)
+    user.is_verified = True
+    db.commit()
+
+    return OTPResponse(message="Password reset successfully. You can now log in with your new password.", success=True)
 
 
 # ─── Signup ───────────────────────────────────────────────────────────────────

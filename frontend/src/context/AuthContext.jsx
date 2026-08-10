@@ -97,8 +97,13 @@ export const AuthProvider = ({ children }) => {
     localStorage.removeItem('fleetflow_user');
   };
 
+  const resetPassword = async (email, otp_code, new_password) => {
+    const response = await axiosInstance.post('/auth/reset-password', { email, otp_code, new_password });
+    return response.data;
+  };
+
   return (
-    <AuthContext.Provider value={{ user, token, loading, login, signup, requestOtp, verifyOtp, approveRole, getPendingUsers, deleteAccount, logout }}>
+    <AuthContext.Provider value={{ user, token, loading, login, signup, requestOtp, verifyOtp, resetPassword, approveRole, getPendingUsers, deleteAccount, logout }}>
       {children}
     </AuthContext.Provider>
   );
