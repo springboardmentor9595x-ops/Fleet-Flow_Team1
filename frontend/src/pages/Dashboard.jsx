@@ -3,10 +3,10 @@ import { useAuth } from '../context/AuthContext';
 import {
   Truck, MapPin, Package, LogOut, Shield, Activity, Bell,
   Clock, CheckCircle2, TrendingUp, AlertTriangle, Route, Navigation, Play, Check,
-  UserX, Zap, Fuel, RefreshCw, ChevronRight, Target, Eye
+  UserX, Zap, Fuel, RefreshCw, ChevronRight, Target, Eye, Trash2, Plus
 } from 'lucide-react';
 import { getShipments, updateShipmentStatus, cancelShipment, deleteShipment, getShipmentAlerts } from '../api/shipments';
-import { getTrips, startTrip, endTrip, getRouteOptions } from '../api/trips';
+import { getTrips, startTrip, endTrip, deleteTrip, getRouteOptions } from '../api/trips';
 import LiveTrackingMap from '../components/map/LiveTrackingMap';
 import ShipmentList from '../components/shipments/ShipmentList';
 import ShipmentFormModal from '../components/shipments/ShipmentFormModal';
@@ -151,6 +151,16 @@ const Dashboard = () => {
     catch (err) { alert(err.response?.data?.detail || 'Failed to end trip'); }
   };
 
+  const handleDeleteTrip = async (tripId) => {
+    if (!window.confirm('Permanently delete this trip record? This cannot be undone.')) return;
+    try {
+      await deleteTrip(tripId);
+      fetchDashboardData();
+    } catch (err) {
+      alert(err.response?.data?.detail || 'Failed to delete trip');
+    }
+  };
+
   // ── Shipment actions ──────────────────────────────────────────────────────
   const handleUpdateStatus = async (shipmentId, status) => {
     try { await updateShipmentStatus(shipmentId, status); fetchDashboardData(); }
@@ -222,7 +232,7 @@ const Dashboard = () => {
               { id: 'tracking',   label: '🗺 Live Navigation' },
               { id: 'trips',      label: `Trips (${trips.length})` },
               ...(['Admin', 'FleetManager'].includes(user?.role)
-                ? [{ id: 'admin', label: '⚙️ Admin' }]
+                ? [{ id: 'admin', label: '🚚 Fleet & Admin' }]
                 : []),
             ].map(tab => (
               <button key={tab.id} onClick={() => setActiveTab(tab.id)} style={tabBtn(tab.id)}>
@@ -366,6 +376,11 @@ const Dashboard = () => {
                             <button onClick={() => handleSelectTrackingTrip(trip)} style={{ background: 'rgba(99,102,241,0.12)', border: '1px solid rgba(99,102,241,0.25)', color: '#818cf8', padding: '3px 9px', borderRadius: '6px', cursor: 'pointer', fontSize: '0.72rem', display: 'flex', alignItems: 'center', gap: '4px' }}>
                               <Eye size={11} /> Track
                             </button>
+                            {user?.role !== 'Driver' && (
+                              <button onClick={() => handleDeleteTrip(trip.trip_id)} style={{ background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.25)', color: '#f87171', padding: '3px 7px', borderRadius: '6px', cursor: 'pointer', fontSize: '0.72rem' }} title="Delete Trip">
+                                <Trash2 size={11} />
+                              </button>
+                            )}
                           </div>
                         </div>
                       );
@@ -555,9 +570,16 @@ const Dashboard = () => {
           <div className="glass-card" style={{ padding: '24px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
               <h2 style={{ fontSize: '1.2rem', fontWeight: 800 }}>Trip Schedules & Route Optimization</h2>
-              {user?.role !== 'Driver' && (
-                <button className="btn-primary" onClick={() => setIsTripSchedulerOpen(true)}>+ Schedule New Trip</button>
-              )}
+              <div style={{ display: 'flex', gap: '10px' }}>
+                {['Admin', 'FleetManager'].includes(user?.role) && (
+                  <button onClick={() => setActiveTab('admin')} style={{ background: 'rgba(6,182,212,0.15)', border: '1px solid rgba(6,182,212,0.3)', color: '#38bdf8', padding: '8px 14px', borderRadius: '9px', cursor: 'pointer', fontWeight: 600, fontSize: '0.82rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <Truck size={15} /> + Manage / Add Vehicles
+                  </button>
+                )}
+                {user?.role !== 'Driver' && (
+                  <button className="btn-primary" onClick={() => setIsTripSchedulerOpen(true)}>+ Schedule New Trip</button>
+                )}
+              </div>
             </div>
             <div style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.88rem' }}>
@@ -592,6 +614,11 @@ const Dashboard = () => {
                           <button onClick={() => handleSelectTrackingTrip(trip)} style={{ background: 'rgba(99,102,241,0.12)', border: '1px solid rgba(99,102,241,0.25)', color: '#818cf8', padding: '4px 10px', borderRadius: '6px', cursor: 'pointer', fontSize: '0.76rem', display: 'flex', alignItems: 'center', gap: '4px' }}>
                             <Eye size={12} /> Track
                           </button>
+                          {user?.role !== 'Driver' && (
+                            <button onClick={() => handleDeleteTrip(trip.trip_id)} style={{ background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.25)', color: '#f87171', padding: '4px 10px', borderRadius: '6px', cursor: 'pointer', fontSize: '0.76rem', display: 'flex', alignItems: 'center', gap: '4px' }} title="Delete Trip">
+                              <Trash2 size={12} /> Delete
+                            </button>
+                          )}
                         </td>
                       </tr>
                     );

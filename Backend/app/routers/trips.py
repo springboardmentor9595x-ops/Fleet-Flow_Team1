@@ -9,7 +9,7 @@ from app.schemas.trip import (
 )
 from app.crud.trip import (
     create_trip, get_trips, get_trip_by_id,
-    start_trip, end_trip, recalculate_trip_route
+    start_trip, end_trip, recalculate_trip_route, delete_trip
 )
 from app.services.routing_service import calculate_route_options, recompute_eta
 
@@ -102,3 +102,16 @@ def recalculate_route_endpoint(
     if not trip:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Trip not found")
     return trip
+
+@router.delete("/{trip_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_trip_endpoint(
+    trip_id: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    if current_user.role == RoleEnum.Driver:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Drivers cannot delete trips.")
+    success = delete_trip(db, trip_id)
+    if not success:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Trip not found")
+    return None

@@ -38,3 +38,8 @@ export const recalculateRoute = async (tripId, routeType = 'fastest') => {
   });
   return response.data;
 };
+
+export const deleteTrip = async (tripId) => {
+  const response = await axiosInstance.delete(`/api/v1/trips/${tripId}`);
+  return response.data;
+};

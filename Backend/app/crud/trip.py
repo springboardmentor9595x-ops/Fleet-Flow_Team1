@@ -129,3 +129,11 @@ def recalculate_trip_route(db: Session, trip_id: str, new_route_type: Optional[s
     db.commit()
     db.refresh(trip)
     return trip
+
+def delete_trip(db: Session, trip_id: str) -> bool:
+    trip = get_trip_by_id(db, trip_id)
+    if not trip:
+        return False
+    db.delete(trip)
+    db.commit()
+    return True
