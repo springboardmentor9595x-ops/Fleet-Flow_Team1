@@ -12,6 +12,7 @@ import ShipmentList from '../components/shipments/ShipmentList';
 import ShipmentFormModal from '../components/shipments/ShipmentFormModal';
 import ShipmentDetailModal from '../components/shipments/ShipmentDetailModal';
 import TripSchedulerModal from '../components/trips/TripSchedulerModal';
+import AdminPanel from '../components/admin/AdminPanel';
 
 const ROUTE_TYPE_META = {
   fastest:          { label: 'Fastest',          color: '#818cf8', icon: Zap },
@@ -214,6 +215,9 @@ const Dashboard = () => {
               { id: 'shipments',  label: `Shipments (${shipments.length})` },
               { id: 'tracking',   label: '🗺 Live Navigation' },
               { id: 'trips',      label: `Trips (${trips.length})` },
+              ...(['Admin', 'FleetManager'].includes(user?.role)
+                ? [{ id: 'admin', label: '⚙️ Admin' }]
+                : []),
             ].map(tab => (
               <button key={tab.id} onClick={() => setActiveTab(tab.id)} style={tabBtn(tab.id)}>
                 {tab.label}
@@ -515,6 +519,26 @@ const Dashboard = () => {
                 </div>
               )}
             </div>
+          </div>
+        )}
+
+        {/* ════════════ ADMIN TAB ════════════ */}
+        {activeTab === 'admin' && ['Admin', 'FleetManager'].includes(user?.role) && (
+          <div className="glass-card" style={{ padding: '26px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '22px' }}>
+              <div style={{ padding: '10px', borderRadius: '12px', background: 'rgba(99,102,241,0.15)', color: '#818cf8' }}>
+                <Shield size={20} />
+              </div>
+              <div>
+                <h2 style={{ fontSize: '1.2rem', fontWeight: 800, marginBottom: '2px' }}>Admin Control Panel</h2>
+                <p style={{ fontSize: '0.8rem', color: '#64748b' }}>Manage fleet vehicles, driver assignments, and purge old transaction history</p>
+              </div>
+            </div>
+            <AdminPanel
+              userRole={user?.role}
+              shipments={shipments}
+              onShipmentsRefresh={fetchDashboardData}
+            />
           </div>
         )}
 
