@@ -26,18 +26,24 @@ def add_status_history_log(shipment: Shipment, new_status: str, note: Optional[s
     })
     shipment.status_history = json.dumps(history)
 
+from app.core.geocoder import geocode_location
+
 def create_shipment(db: Session, shipment_in: ShipmentCreate) -> Shipment:
     tracking_num = shipment_in.tracking_number or generate_tracking_number()
     expected = shipment_in.expected_delivery_time or (datetime.utcnow() + timedelta(hours=24))
+
+    # Geocode origin and destination if lat/lng not provided
+    s_lat, s_lng = geocode_location(shipment_in.source, 37.7749, -122.4194) if not shipment_in.source_lat else (shipment_in.source_lat, shipment_in.source_lng)
+    d_lat, d_lng = geocode_location(shipment_in.destination, 34.0522, -118.2437) if not shipment_in.destination_lat else (shipment_in.destination_lat, shipment_in.destination_lng)
 
     db_shipment = Shipment(
         tracking_number=tracking_num,
         source=shipment_in.source,
         destination=shipment_in.destination,
-        source_lat=shipment_in.source_lat or 37.7749,
-        source_lng=shipment_in.source_lng or -122.4194,
-        destination_lat=shipment_in.destination_lat or 34.0522,
-        destination_lng=shipment_in.destination_lng or -118.2437,
+        source_lat=s_lat,
+        source_lng=s_lng,
+        destination_lat=d_lat,
+        destination_lng=d_lng,
         customer_name=shipment_in.customer_name,
         shipment_weight=shipment_in.shipment_weight,
         vehicle_id=shipment_in.vehicle_id,
@@ -68,7 +74,16 @@ def get_shipments(db: Session, user: User, skip: int = 0, limit: int = 100) -> L
         else:
             return []
 
-    return query.order_by(Shipment.created_at.desc()).offset(skip).limit(limit).all()
+    shipments = query.order_by(Shipment.created_at.desc()).offset(skip).limit(limit).all()
+    # Dynamic coordinate auto-healing for any legacy default coordinates
+    for s in shipments:
+        if s.source_lat == 37.7749 or s.source_lat is None:
+            s_lat, s_lng = geocode_location(s.source)
+            d_lat, d_lng = geocode_location(s.destination)
+            s.source_lat, s.source_lng = s_lat, s_lng
+            s.destination_lat, s.destination_lng = d_lat, d_lng
+            db.commit()
+    return shipments
 
 def update_shipment(db: Session, shipment_id: str, shipment_in: ShipmentUpdate, updated_by_email: Optional[str] = None) -> Optional[Shipment]:
     db_shipment = get_shipment_by_id(db, shipment_id)
@@ -82,6 +97,16 @@ def update_shipment(db: Session, shipment_id: str, shipment_in: ShipmentUpdate, 
 
     for field, value in update_data.items():
         setattr(db_shipment, field, value)
+
+    # Re-geocode if source or destination changed
+    if "source" in update_data:
+        s_lat, s_lng = geocode_location(db_shipment.source)
+        db_shipment.source_lat = s_lat
+        db_shipment.source_lng = s_lng
+    if "destination" in update_data:
+        d_lat, d_lng = geocode_location(db_shipment.destination)
+        db_shipment.destination_lat = d_lat
+        db_shipment.destination_lng = d_lng
 
     # Auto-adjust status if vehicle/driver assigned
     if db_shipment.status == "Created" and (db_shipment.vehicle_id or db_shipment.driver_id):
