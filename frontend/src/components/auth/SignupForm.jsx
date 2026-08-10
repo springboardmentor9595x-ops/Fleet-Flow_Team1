@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { UserPlus, User, Mail, Lock, Phone, Eye, EyeOff, AlertCircle, CheckCircle2, XCircle } from 'lucide-react';
+import { UserPlus, User, Mail, Lock, Phone, Eye, EyeOff, AlertCircle, CheckCircle2, XCircle, ShieldCheck, Key } from 'lucide-react';
 import OTPModal from './OTPModal';
 
 // ── Password strength rules ────────────────────────────────────────────────────
@@ -28,6 +28,8 @@ const SignupForm = () => {
   const [password,     setPassword]     = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [phone,        setPhone]        = useState('');
+  const [role,         setRole]         = useState('Driver');
+  const [accessCode,   setAccessCode]   = useState('');
   const [error,        setError]        = useState('');
   const [loading,      setLoading]      = useState(false);
   const [showOtpModal, setShowOtpModal] = useState(false);
@@ -42,6 +44,8 @@ const SignupForm = () => {
   const { label: strengthText, color: strengthColor } = strengthLabel(score);
   const allPassed = score === RULES.length;
 
+  const isElevatedRole = role !== 'Driver';
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
@@ -51,10 +55,14 @@ const SignupForm = () => {
       return;
     }
 
+    if (isElevatedRole && !accessCode.trim()) {
+      setError(`Access code is required to register as ${role}. Drivers do not require a code.`);
+      return;
+    }
+
     setLoading(true);
     try {
-      // No role passed — backend assigns Pending automatically
-      const resData = await signup(fullName, email, password, phone);
+      const resData = await signup(fullName, email, password, role, phone, accessCode);
       if (resData?.dev_otp) setDevOtp(resData.dev_otp);
       setShowOtpModal(true);
     } catch (err) {
@@ -166,6 +174,51 @@ const SignupForm = () => {
           )}
         </div>
 
+        {/* Role selection */}
+        <div className="form-group">
+          <label className="form-label" htmlFor="signup-role">Account Role</label>
+          <div style={{ position: 'relative' }}>
+            <ShieldCheck size={17} style={{ position: 'absolute', left: '14px', top: '14px', color: '#94a3b8' }} />
+            <select
+              id="signup-role"
+              className="form-select"
+              style={{ paddingLeft: '44px' }}
+              value={role}
+              onChange={e => setRole(e.target.value)}
+            >
+              <option value="Driver">Driver (Free Registration)</option>
+              <option value="Dispatcher">Dispatcher (Requires Access Code)</option>
+              <option value="FleetManager">Fleet Manager (Requires Access Code)</option>
+              <option value="Admin">System Admin (Requires Access Code)</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Secret access code field (if elevated role selected) */}
+        {isElevatedRole && (
+          <div className="form-group" style={{ animation: 'fadeIn 0.2s ease-in-out' }}>
+            <label className="form-label" htmlFor="signup-code" style={{ color: '#fbbf24' }}>
+              Manager Access Code <span style={{ color: '#ef4444' }}>*</span>
+            </label>
+            <div style={{ position: 'relative' }}>
+              <Key size={17} style={{ position: 'absolute', left: '14px', top: '14px', color: '#fbbf24' }} />
+              <input
+                id="signup-code"
+                type="password"
+                className="form-input"
+                style={{ paddingLeft: '44px', border: '1px solid rgba(251, 191, 36, 0.4)', background: 'rgba(251, 191, 36, 0.04)' }}
+                placeholder="Enter secret access code"
+                value={accessCode}
+                onChange={e => setAccessCode(e.target.value)}
+                required={isElevatedRole}
+              />
+            </div>
+            <span style={{ fontSize: '0.72rem', color: '#94a3b8', marginTop: '4px', display: 'block' }}>
+              🔑 Required to register as {role}. (Default dev code: <strong style={{ color: '#fbbf24' }}>FLEET2026</strong>)
+            </span>
+          </div>
+        )}
+
         {/* Phone (optional) */}
         <div className="form-group">
           <label className="form-label" htmlFor="signup-phone">Phone Number <span style={{ color: '#475569', fontWeight: 400 }}>(Optional)</span></label>
@@ -179,26 +232,14 @@ const SignupForm = () => {
           </div>
         </div>
 
-        {/* Role notice */}
-        <div style={{
-          background: 'rgba(99,102,241,0.08)', border: '1px solid rgba(99,102,241,0.2)',
-          borderRadius: '10px', padding: '12px 14px', fontSize: '0.79rem', color: '#94a3b8',
-          display: 'flex', gap: '9px', alignItems: 'flex-start',
-        }}>
-          <span style={{ fontSize: '16px', lineHeight: 1 }}>🔐</span>
-          <span>
-            Your account will start as <strong style={{ color: '#818cf8' }}>Pending</strong> until an existing Fleet Manager or Admin approves your access and assigns your role. You'll receive a confirmation once approved.
-          </span>
-        </div>
-
         <button
           type="submit"
           className="btn-primary"
-          disabled={loading || !allPassed}
-          style={{ marginTop: '16px', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', opacity: !allPassed ? 0.6 : 1, transition: 'opacity 0.2s' }}
+          disabled={loading || !allPassed || (isElevatedRole && !accessCode.trim())}
+          style={{ marginTop: '16px', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', opacity: (!allPassed || (isElevatedRole && !accessCode.trim())) ? 0.6 : 1, transition: 'opacity 0.2s' }}
         >
           <UserPlus size={18} />
-          {loading ? 'Creating Account...' : 'Create Account & Notify Manager'}
+          {loading ? 'Creating Account...' : `Register as ${role}`}
         </button>
 
         <p style={{ textAlign: 'center', marginTop: '18px', color: '#94a3b8', fontSize: '0.88rem' }}>

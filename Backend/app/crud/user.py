@@ -27,12 +27,18 @@ def get_admins_and_managers(db: Session) -> List[User]:
 
 def create_user(db: Session, user_in: UserCreate) -> User:
     hashed_password = get_password_hash(user_in.password)
+
+    # Validate role enum
+    user_role = RoleEnum.Driver
+    if user_in.role and user_in.role in [r.value for r in RoleEnum]:
+        user_role = RoleEnum(user_in.role)
+
     db_user = User(
         full_name=user_in.full_name,
         email=user_in.email,
         password=hashed_password,
         phone=user_in.phone,
-        role=RoleEnum.Pending,   # Always Pending — Admin approves later
+        role=user_role,
     )
     db.add(db_user)
     db.commit()

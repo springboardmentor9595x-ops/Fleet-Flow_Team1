@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from app.core.deps import get_db, get_current_user
 from app.core.security import create_access_token
 from app.core.email import send_role_approval_email
@@ -40,9 +41,9 @@ def verify_otp_endpoint(otp_in: OTPVerify, db: Session = Depends(get_db)):
 @router.post("/signup", response_model=Token, status_code=status.HTTP_201_CREATED)
 def signup(user_in: UserCreate, db: Session = Depends(get_db)):
     """
-    Register a new user. Role is always set to Pending.
-    An OTP is sent to every Admin/FleetManager so they can approve the role.
-    The new user also receives an email verification OTP.
+    Register a new user.
+    - Driver role: free registration, no access code required.
+    - Admin, FleetManager, Dispatcher roles: requires valid MANAGER_ACCESS_CODE.
     """
     if get_user_by_email(db, email=user_in.email):
         raise HTTPException(
@@ -50,29 +51,21 @@ def signup(user_in: UserCreate, db: Session = Depends(get_db)):
             detail="An account with this email already exists."
         )
 
-    # Create user as Pending
+    requested_role = user_in.role or "Driver"
+    elevated_roles = ["Admin", "FleetManager", "Dispatcher"]
+
+    if requested_role in elevated_roles:
+        if not user_in.access_code or user_in.access_code.strip() != settings.MANAGER_ACCESS_CODE:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Invalid or missing Manager Access Code. A secret code is required to register as {requested_role}. Drivers do not require a code."
+            )
+
+    # Create user with requested role
     user = create_user(db, user_in)
 
-    # ── Send email-verification OTP to the new user ──────────────────────────
+    # Send email-verification OTP to the user
     create_otp(db, email=user.email, purpose="signup")
-
-    # ── Notify all Admin/FleetManager users with a role-approval OTP ─────────
-    approvers = get_admins_and_managers(db)
-    for approver in approvers:
-        # Each approver gets their own OTP keyed to them (purpose = approve_role)
-        otp_record, _ = create_otp(
-            db,
-            email=approver.email,
-            purpose="approve_role",
-            force_new=True
-        )
-        send_role_approval_email(
-            approver_email=approver.email,
-            approver_name=approver.full_name,
-            new_user_email=user.email,
-            new_user_name=user.full_name,
-            otp_code=otp_record.otp_code,
-        )
 
     access_token = create_access_token(subject=user.email, role=user.role)
     return {"access_token": access_token, "token_type": "bearer", "user": user}

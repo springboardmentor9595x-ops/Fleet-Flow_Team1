@@ -21,6 +21,9 @@ class Settings(BaseSettings):
     # OpenStreetMap & OSRM Routing Integration
     OSRM_ROUTING_URL: str = os.getenv("OSRM_ROUTING_URL", "https://router.project-osrm.org/route/v1/driving")
 
+    # Manager / Admin Access Code for elevated role registration
+    MANAGER_ACCESS_CODE: str = os.getenv("MANAGER_ACCESS_CODE", "FLEET2026")
+
     model_config = SettingsConfigDict(env_file=".env", case_sensitive=True)
 
 settings = Settings()

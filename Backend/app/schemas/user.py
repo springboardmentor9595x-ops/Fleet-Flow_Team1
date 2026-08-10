@@ -28,11 +28,13 @@ class UserBase(BaseModel):
 
 
 class UserCreate(BaseModel):
-    """Schema accepted from clients on /auth/signup. Role is NOT accepted — always defaults to Pending."""
+    """Schema accepted from clients on /auth/signup. Drivers do not require access_code; elevated roles require MANAGER_ACCESS_CODE."""
     full_name: str
     email: EmailStr
     password: str
     phone: Optional[str] = None
+    role: Optional[str] = "Driver"
+    access_code: Optional[str] = None
 
     @field_validator("password")
     @classmethod

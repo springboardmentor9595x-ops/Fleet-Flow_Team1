@@ -40,12 +40,14 @@ export const AuthProvider = ({ children }) => {
     return userData;
   };
 
-  const signup = async (full_name, email, password, phone) => {
+  const signup = async (full_name, email, password, role = 'Driver', phone = '', access_code = '') => {
     const response = await axiosInstance.post('/auth/signup', {
       full_name,
       email,
       password,
-      phone: phone || ''
+      role,
+      phone: phone || '',
+      access_code: access_code || ''
     });
     const { access_token, user: userData } = response.data;
 
