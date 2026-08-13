@@ -10,4 +10,4 @@ body { margin: 0; background: #f2f5f9; }
 input, select { display: block; width: 100%; margin: 10px 0; padding: 10px; border: 1px solid #ccc; border-radius: 6px; }
 button { width: 100%; padding: 10px; background: #2563eb; color: white; border: none; border-radius: 6px; cursor: pointer; }
 .error { color: #e11d48; }
-a { color: #2563eb; }
+a { color: #1156ea; }
