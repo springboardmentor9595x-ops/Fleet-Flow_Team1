@@ -5,6 +5,7 @@ import {
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Navigation, Gauge, MapPin, Target, Route, Clock, Zap, RefreshCw } from 'lucide-react';
+import { formatDurationHuman, formatEtaHuman } from '../../utils/formatters';
 
 // ── Fix default Leaflet icon broken by bundlers ──────────────────────────────
 delete L.Icon.Default.prototype._getIconUrl;
@@ -146,8 +147,9 @@ const LiveTrackingMap = ({
 
   const tile = tileLayers[mapStyle];
 
+  const durationText = remainingDuration != null ? formatDurationHuman(remainingDuration) : null;
   const etaDisplay = eta
-    ? new Date(eta).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    ? `${new Date(eta).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}${durationText ? ` (${durationText})` : ''}`
     : '--:--';
 
   const isInTransit = tripStatus === 'In Transit';

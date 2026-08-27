@@ -25,6 +25,25 @@ def haversine_distance(lat1: float, lon1: float, lat2: float, lon2: float) -> fl
     c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
     return R * c
 
+def format_duration_human(total_minutes: float) -> str:
+    """Converts duration in minutes into days, hours, and minutes string (e.g., '2d 4h 15m', '4h 30m', or '45m')."""
+    mins = int(round(total_minutes))
+    if mins <= 0:
+        return "0m"
+    days = mins // 1440
+    remaining_mins = mins % 1440
+    hours = remaining_mins // 60
+    final_mins = remaining_mins % 60
+    
+    parts = []
+    if days > 0:
+        parts.append(f"{days}d")
+    if hours > 0:
+        parts.append(f"{hours}h")
+    if final_mins > 0 or not parts:
+        parts.append(f"{final_mins}m")
+    return " ".join(parts)
+
 def interpolate_polyline(start_lat: float, start_lng: float, dest_lat: float, dest_lng: float, num_points: int = 15) -> List[List[float]]:
     """Generates realistic waypoints along a route between origin and destination."""
     points = []
@@ -125,6 +144,7 @@ def calculate_route_options(
             "name": "Fastest Route (OSRM OpenStreetMap)" if osrm_data else "Fastest Route",
             "distance_km": fastest_dist,
             "duration_minutes": fastest_duration,
+            "duration_formatted": format_duration_human(fastest_duration),
             "eta": (now + timedelta(minutes=fastest_duration)).isoformat(),
             "traffic_condition": "Light - OSRM Routing" if osrm_data else "Light",
             "fuel_consumption_est_liters": round(fastest_dist * 0.12, 1),
@@ -134,6 +154,7 @@ def calculate_route_options(
             "name": "Shortest Route (OSRM Direct)",
             "distance_km": shortest_dist,
             "duration_minutes": shortest_duration,
+            "duration_formatted": format_duration_human(shortest_duration),
             "eta": (now + timedelta(minutes=shortest_duration)).isoformat(),
             "traffic_condition": "Moderate - Local Roads",
             "fuel_consumption_est_liters": round(shortest_dist * 0.11, 1),
@@ -143,6 +164,7 @@ def calculate_route_options(
             "name": "Traffic Avoidance (OSRM Bypass)",
             "distance_km": traffic_dist,
             "duration_minutes": traffic_duration,
+            "duration_formatted": format_duration_human(traffic_duration),
             "eta": (now + timedelta(minutes=traffic_duration)).isoformat(),
             "traffic_condition": "Clear Bypass",
             "fuel_consumption_est_liters": round(traffic_dist * 0.13, 1),
@@ -152,6 +174,7 @@ def calculate_route_options(
             "name": "Fuel-Efficient Route (OSRM Steady)",
             "distance_km": fuel_dist,
             "duration_minutes": fuel_duration,
+            "duration_formatted": format_duration_human(fuel_duration),
             "eta": (now + timedelta(minutes=fuel_duration)).isoformat(),
             "traffic_condition": "Optimal Steady Cruise",
             "fuel_consumption_est_liters": round(fuel_dist * 0.09, 1),

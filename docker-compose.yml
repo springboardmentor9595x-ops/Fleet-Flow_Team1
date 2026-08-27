@@ -1,0 +1,50 @@
+version: "3.9"
+
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: fleetflow-redis
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+
+  backend:
+    build: ./Backend
+    container_name: fleetflow-backend
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=sqlite:///./fleetflow.db
+      - REDIS_URL=redis://redis:6379/0
+      - SECRET_KEY=fleetflow-super-secret-production-key-change-in-prod
+      - ALGORITHM=HS256
+      - ACCESS_TOKEN_EXPIRE_MINUTES=60
+    depends_on:
+      - redis
+    volumes:
+      - ./Backend:/app
+
+  celery_worker:
+    build: ./Backend
+    container_name: fleetflow-celery-worker
+    command: celery -A app.celery_app worker --loglevel=info
+    environment:
+      - DATABASE_URL=sqlite:///./fleetflow.db
+      - REDIS_URL=redis://redis:6379/0
+    depends_on:
+      - redis
+    volumes:
+      - ./Backend:/app
+
+  celery_beat:
+    build: ./Backend
+    container_name: fleetflow-celery-beat
+    command: celery -A app.celery_app beat --loglevel=info
+    environment:
+      - DATABASE_URL=sqlite:///./fleetflow.db
+      - REDIS_URL=redis://redis:6379/0
+    depends_on:
+      - redis
+    volumes:
+      - ./Backend:/app

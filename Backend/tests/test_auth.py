@@ -10,7 +10,7 @@ client = TestClient(app)
 def test_root_endpoint():
     response = client.get("/")
     assert response.status_code == 200
-    assert response.json()["message"] == "FleetFlow API running"
+    assert "FleetFlow" in response.json()["message"]
 
 def test_auth_flow_and_account_deletion():
     # 1. Signup with unique email

@@ -4,19 +4,21 @@ from app.main import app
 
 client = TestClient(app)
 
+import uuid
+
 def get_auth_header():
-    # Helper to sign up/login an admin user and get bearer token
-    email = "admin_shipment_test@fleetflow.com"
+    # Helper to sign up an admin user and get bearer token
+    email = f"admin_{uuid.uuid4().hex[:6]}@fleetflow.com"
     signup_payload = {
         "email": email,
-        "password": "password123",
+        "password": "SecurePass123!",
         "full_name": "Admin Tester",
         "phone": "1234567890",
-        "role": "Admin"
+        "role": "Admin",
+        "access_code": "FLEET2026"
     }
-    client.post("/auth/signup", json=signup_payload)
-    login_res = client.post("/auth/login", json={"email": email, "password": "password123"})
-    token = login_res.json()["access_token"]
+    signup_res = client.post("/auth/signup", json=signup_payload)
+    token = signup_res.json()["access_token"]
     return {"Authorization": f"Bearer {token}"}
 
 def test_shipment_crud_and_status_lifecycle():

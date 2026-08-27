@@ -4,18 +4,20 @@ from app.main import app
 
 client = TestClient(app)
 
+import uuid
+
 def get_auth_header():
-    email = "dispatcher_trip_test@fleetflow.com"
+    email = f"dispatcher_{uuid.uuid4().hex[:6]}@fleetflow.com"
     signup_payload = {
         "email": email,
-        "password": "password123",
+        "password": "SecurePass123!",
         "full_name": "Dispatcher Tester",
         "phone": "9876543210",
-        "role": "Dispatcher"
+        "role": "Dispatcher",
+        "access_code": "FLEET2026"
     }
-    client.post("/auth/signup", json=signup_payload)
-    login_res = client.post("/auth/login", json={"email": email, "password": "password123"})
-    token = login_res.json()["access_token"]
+    signup_res = client.post("/auth/signup", json=signup_payload)
+    token = signup_res.json()["access_token"]
     return {"Authorization": f"Bearer {token}"}
 
 def test_trips_and_route_options():
@@ -32,6 +34,7 @@ def test_trips_and_route_options():
     assert "shortest" in route_opts
     assert "traffic_avoidance" in route_opts
     assert "fuel_efficient" in route_opts
+    assert "duration_formatted" in route_opts["fastest"]
 
     # 2. Create Shipment
     shipment_res = client.post("/api/v1/shipments", json={

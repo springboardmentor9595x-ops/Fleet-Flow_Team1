@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, Navigation, Route, Clock, Zap, ShieldAlert, Fuel, CheckCircle2, AlertCircle } from 'lucide-react';
 import { getRouteOptions, createTrip } from '../../api/trips';
+import { formatDurationHuman } from '../../utils/formatters';
 
 const TripSchedulerModal = ({ isOpen, onClose, shipments, onScheduled }) => {
   const [selectedShipmentId, setSelectedShipmentId] = useState('');
@@ -173,7 +174,7 @@ const TripSchedulerModal = ({ isOpen, onClose, shipments, onScheduled }) => {
 
                       {info && (
                         <div style={{ fontSize: '0.75rem', color: '#94a3b8', display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                          <div><strong>Dist:</strong> {info.distance_km} km | <strong>Time:</strong> {info.duration_minutes}m</div>
+                          <div><strong>Dist:</strong> {info.distance_km} km | <strong>Time:</strong> {info.duration_formatted || formatDurationHuman(info.duration_minutes)}</div>
                           <div><strong>Traffic:</strong> <span style={{ color: opt.color }}>{info.traffic_condition}</span></div>
                         </div>
                       )}
